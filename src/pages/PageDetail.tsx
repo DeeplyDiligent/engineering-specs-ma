@@ -18,6 +18,7 @@ import {
 import { QRCodeCanvas } from 'qrcode.react';
 import type { PageSchema, PageData, Block } from '@/lib/types';
 import { dbService } from '@/lib/db-service';
+import { normalizeToFileList, createUploadId, getDisplayFileName } from '@/lib/file-block-utils';
 import { toast } from 'sonner';
 
 export function PageDetail() {
@@ -35,19 +36,6 @@ export function PageDetail() {
   const [copied, setCopied] = useState(false);
 
   const pageUrl = `${window.location.origin}${import.meta.env.BASE_URL}#/page/${jobId}/${pageNumber}`;
-  const normalizeToFileList = (value: any): string[] => {
-    if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
-    if (typeof value === 'string' && value) return [value];
-    return [];
-  };
-  const createUploadId = () =>
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const getDisplayFileName = (url: string, fallbackIndex: number) => {
-    const encodedFileName = url.split('/').pop();
-    return encodedFileName ? decodeURIComponent(encodedFileName) : `File ${fallbackIndex + 1}`;
-  };
 
   useEffect(() => {
     if (jobId && pageNumber) {
@@ -154,7 +142,10 @@ export function PageDetail() {
       );
       setValues(prev => {
         if (append) {
-          return { ...prev, [blockId]: [...normalizeToFileList(prev[blockId]), ...uploadedUrls] };
+          return {
+            ...prev,
+            [blockId]: [...new Set([...normalizeToFileList(prev[blockId]), ...uploadedUrls])]
+          };
         }
         return { ...prev, [blockId]: uploadedUrls[0] || '' };
       });

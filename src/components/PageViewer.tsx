@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { PencilSimple, FloppyDisk } from '@phosphor-icons/react';
 import type { PageSchema, PageData, Block } from '@/lib/types';
 import { dbService } from '@/lib/db-service';
+import { normalizeToFileList, createUploadId, getDisplayFileName } from '@/lib/file-block-utils';
 import { toast } from 'sonner';
 
 interface PageViewerProps {
@@ -22,19 +23,6 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
   const [values, setValues] = useState(pageData.values);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState<Set<string>>(new Set());
-  const normalizeToFileList = (value: any): string[] => {
-    if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
-    if (typeof value === 'string' && value) return [value];
-    return [];
-  };
-  const createUploadId = () =>
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const getDisplayFileName = (url: string, fallbackIndex: number) => {
-    const encodedFileName = url.split('/').pop();
-    return encodedFileName ? decodeURIComponent(encodedFileName) : `File ${fallbackIndex + 1}`;
-  };
 
   const handleSave = async () => {
     setLoading(true);
@@ -64,7 +52,10 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
       );
       setValues(prev => {
         if (append) {
-          return { ...prev, [blockId]: [...normalizeToFileList(prev[blockId]), ...uploadedUrls] };
+          return {
+            ...prev,
+            [blockId]: [...new Set([...normalizeToFileList(prev[blockId]), ...uploadedUrls])]
+          };
         }
         return { ...prev, [blockId]: uploadedUrls[0] || '' };
       });
