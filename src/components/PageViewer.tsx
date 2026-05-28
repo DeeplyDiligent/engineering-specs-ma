@@ -27,6 +27,14 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
     if (typeof value === 'string' && value) return [value];
     return [];
   };
+  const createUploadId = () =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const getDisplayFileName = (url: string, fallbackIndex: number) => {
+    const encodedFileName = url.split('/').pop();
+    return encodedFileName ? decodeURIComponent(encodedFileName) : `File ${fallbackIndex + 1}`;
+  };
 
   const handleSave = async () => {
     setLoading(true);
@@ -50,7 +58,7 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
     try {
       const uploadedUrls = await Promise.all(
         files.map(file => {
-          const path = `${pageData.jobId}/${pageData.pageNumber}/${blockId}/${Date.now()}-${file.name}`;
+          const path = `${pageData.jobId}/${pageData.pageNumber}/${blockId}/${createUploadId()}/${file.name}`;
           return dbService.uploadFile(path, file);
         })
       );
@@ -173,7 +181,7 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
                         rel="noopener noreferrer"
                         className="block text-sm text-accent hover:underline"
                       >
-                        View File {index + 1}
+                        {getDisplayFileName(url, index)}
                       </a>
                     ))}
                   </div>

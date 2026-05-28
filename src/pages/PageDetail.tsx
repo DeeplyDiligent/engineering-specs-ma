@@ -40,6 +40,14 @@ export function PageDetail() {
     if (typeof value === 'string' && value) return [value];
     return [];
   };
+  const createUploadId = () =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const getDisplayFileName = (url: string, fallbackIndex: number) => {
+    const encodedFileName = url.split('/').pop();
+    return encodedFileName ? decodeURIComponent(encodedFileName) : `File ${fallbackIndex + 1}`;
+  };
 
   useEffect(() => {
     if (jobId && pageNumber) {
@@ -140,7 +148,7 @@ export function PageDetail() {
     try {
       const uploadedUrls = await Promise.all(
         files.map(file => {
-          const path = `${jobId}/${pageNumber}/${blockId}/${Date.now()}-${file.name}`;
+          const path = `${jobId}/${pageNumber}/${blockId}/${createUploadId()}/${file.name}`;
           return dbService.uploadFile(path, file);
         })
       );
@@ -311,7 +319,7 @@ export function PageDetail() {
                             rel="noopener noreferrer"
                             className="block text-sm text-accent hover:underline"
                           >
-                            View File {index + 1}
+                            {getDisplayFileName(url, index)}
                           </a>
                         ))}
                       </div>
