@@ -18,7 +18,30 @@ export const createUploadId = (): string => {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 };
 
+const safeDecode = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
 export const getDisplayFileName = (url: string, fallbackIndex: number): string => {
-  const encodedFileName = url.split('/').pop();
-  return encodedFileName ? decodeURIComponent(encodedFileName) : `File ${fallbackIndex + 1}`;
+  const normalizedUrl = url.trim().replaceAll('&amp;', '&');
+  if (!normalizedUrl) return `File ${fallbackIndex + 1}`;
+
+  let path = normalizedUrl;
+
+  if (/^https?:\/\//i.test(normalizedUrl)) {
+    try {
+      const parsed = new URL(normalizedUrl);
+      const storageObjectPath = parsed.pathname.split('/o/')[1];
+      path = storageObjectPath ? safeDecode(storageObjectPath) : safeDecode(parsed.pathname);
+    } catch {
+      path = normalizedUrl;
+    }
+  }
+
+  const fileName = safeDecode(path.split('?')[0]).split('/').filter(Boolean).pop();
+  return fileName || `File ${fallbackIndex + 1}`;
 };

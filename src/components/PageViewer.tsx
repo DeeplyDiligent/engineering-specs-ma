@@ -137,9 +137,10 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
                       href={values[block.id]} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="text-sm text-accent hover:underline"
+                      download={getDisplayFileName(values[block.id], 0)}
+                      className="text-sm text-accent hover:underline break-all"
                     >
-                      View File
+                      {getDisplayFileName(values[block.id], 0)}
                     </a>
                   </div>
                 )}
@@ -170,7 +171,8 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block text-sm text-accent hover:underline"
+                        download={getDisplayFileName(url, index)}
+                        className="block text-sm text-accent hover:underline break-all"
                       >
                         {getDisplayFileName(url, index)}
                       </a>
