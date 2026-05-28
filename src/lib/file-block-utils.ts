@@ -35,13 +35,19 @@ export const getDisplayFileName = (url: string, fallbackIndex: number): string =
   if (/^https?:\/\//i.test(normalizedUrl)) {
     try {
       const parsed = new URL(normalizedUrl);
-      const storageObjectPath = parsed.pathname.split('/o/')[1];
-      path = storageObjectPath ? safeDecode(storageObjectPath) : safeDecode(parsed.pathname);
+      if (parsed.pathname.includes('/o/')) {
+        const storageObjectPath = parsed.pathname.split('/o/')[1];
+        path = storageObjectPath ? safeDecode(storageObjectPath) : safeDecode(parsed.pathname);
+      } else {
+        path = safeDecode(parsed.pathname);
+      }
     } catch {
       path = normalizedUrl;
     }
   }
 
-  const fileName = safeDecode(path.split('?')[0]).split('/').filter(Boolean).pop();
+  const pathWithoutQuery = safeDecode(path.split('?')[0]);
+  const pathSegments = pathWithoutQuery.split('/').filter(Boolean);
+  const fileName = pathSegments[pathSegments.length - 1];
   return fileName || `File ${fallbackIndex + 1}`;
 };
