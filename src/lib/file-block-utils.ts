@@ -27,7 +27,7 @@ const safeDecode = (value: string): string => {
 };
 
 export const getDisplayFileName = (url: string, fallbackIndex: number): string => {
-  const normalizedUrl = url.trim().replaceAll('&amp;', '&');
+  const normalizedUrl = url.trim().replace(/&amp;/g, '&');
   if (!normalizedUrl) return `File ${fallbackIndex + 1}`;
 
   let path = normalizedUrl;
