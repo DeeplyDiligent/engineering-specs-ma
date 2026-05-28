@@ -46,7 +46,7 @@ export const getDisplayFileName = (url: string, fallbackIndex: number): string =
     }
   }
 
-  const pathWithoutQuery = safeDecode(path.split('?')[0]);
+  const pathWithoutQuery = path.split('?')[0];
   const pathSegments = pathWithoutQuery.split('/').filter(Boolean);
   const fileName = pathSegments[pathSegments.length - 1];
   return fileName || `File ${fallbackIndex + 1}`;
