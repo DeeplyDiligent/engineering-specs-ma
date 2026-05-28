@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Plus, Trash, ArrowUp, ArrowDown, FileArrowUp, TextAa, CheckSquare, ArrowLeft } from '@phosphor-icons/react';
+import { Plus, Trash, ArrowUp, ArrowDown, FileArrowUp, FolderSimple, TextAa, CheckSquare, ArrowLeft } from '@phosphor-icons/react';
 import { dbService } from '@/lib/db-service';
 import type { CategoryMeta, PageSchema, Block, BlockType } from '@/lib/types';
 import { toast } from 'sonner';
@@ -468,6 +468,9 @@ export function SchemaEditor() {
                     <Button size="sm" variant="outline" onClick={() => handleAddBlock('file')} className="gap-2">
                       <FileArrowUp size={16} /> File
                     </Button>
+                    <Button size="sm" variant="outline" onClick={() => handleAddBlock('folder')} className="gap-2">
+                      <FolderSimple size={16} /> Folder
+                    </Button>
                     <Button size="sm" variant="outline" onClick={() => handleAddBlock('markdown')} className="gap-2">
                       <TextAa size={16} /> Text
                     </Button>
@@ -503,6 +506,7 @@ export function SchemaEditor() {
                         <div className="flex-1 space-y-3">
                           <div className="flex items-center gap-3">
                             {block.type === 'file' && <FileArrowUp size={20} className="text-muted-foreground" />}
+                            {block.type === 'folder' && <FolderSimple size={20} className="text-muted-foreground" />}
                             {block.type === 'markdown' && <TextAa size={20} className="text-muted-foreground" />}
                             {block.type === 'checkbox' && <CheckSquare size={20} className="text-muted-foreground" />}
                             <span className="text-sm font-mono text-muted-foreground">{block.type}</span>

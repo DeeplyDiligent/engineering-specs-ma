@@ -126,6 +126,8 @@ export function CreatePageDialog({
       selectedPage.blocks.forEach(block => {
         if (block.type === 'checkbox') {
           initialValues[block.id] = false;
+        } else if (block.type === 'folder') {
+          initialValues[block.id] = [];
         } else {
           initialValues[block.id] = '';
         }

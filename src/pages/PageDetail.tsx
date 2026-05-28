@@ -35,6 +35,11 @@ export function PageDetail() {
   const [copied, setCopied] = useState(false);
 
   const pageUrl = `${window.location.origin}${import.meta.env.BASE_URL}#/page/${jobId}/${pageNumber}`;
+  const normalizeToFileList = (value: any): string[] => {
+    if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
+    if (typeof value === 'string' && value) return [value];
+    return [];
+  };
 
   useEffect(() => {
     if (jobId && pageNumber) {
@@ -93,6 +98,8 @@ export function PageDetail() {
       foundPageSchema.blocks.forEach(block => {
         if (block.type === 'checkbox') {
           initializedValues[block.id] = existingValues[block.id] ?? false;
+        } else if (block.type === 'folder') {
+          initializedValues[block.id] = normalizeToFileList(existingValues[block.id]);
         } else {
           initializedValues[block.id] = existingValues[block.id] ?? '';
         }
@@ -126,17 +133,26 @@ export function PageDetail() {
     }
   };
 
-  const handleFileUpload = async (blockId: string, file: File) => {
+  const handleFileUpload = async (blockId: string, files: File[], append = false) => {
     if (!jobId || !pageNumber) return;
     
     setUploading(prev => new Set(prev).add(blockId));
     try {
-      const path = `${jobId}/${pageNumber}/${blockId}/${file.name}`;
-      const url = await dbService.uploadFile(path, file);
-      setValues(prev => ({ ...prev, [blockId]: url }));
-      toast.success('File uploaded successfully');
+      const uploadedUrls = await Promise.all(
+        files.map(file => {
+          const path = `${jobId}/${pageNumber}/${blockId}/${Date.now()}-${file.name}`;
+          return dbService.uploadFile(path, file);
+        })
+      );
+      setValues(prev => {
+        if (append) {
+          return { ...prev, [blockId]: [...normalizeToFileList(prev[blockId]), ...uploadedUrls] };
+        }
+        return { ...prev, [blockId]: uploadedUrls[0] || '' };
+      });
+      toast.success(append ? 'Files uploaded successfully' : 'File uploaded successfully');
     } catch (error) {
-      toast.error('Failed to upload file');
+      toast.error(append ? 'Failed to upload files' : 'Failed to upload file');
     } finally {
       setUploading(prev => {
         const next = new Set(prev);
@@ -245,14 +261,14 @@ export function PageDetail() {
                 {block.type === 'file' && (
                   <div className="space-y-2">
                     {isEditing ? (
-                      <Input
-                        type="file"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) handleFileUpload(block.id, file);
-                        }}
-                        disabled={uploading.has(block.id)}
-                      />
+                        <Input
+                          type="file"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleFileUpload(block.id, [file]);
+                          }}
+                          disabled={uploading.has(block.id)}
+                        />
                     ) : null}
                     {values[block.id] && (
                       <div className="p-3 bg-muted rounded-md">
@@ -268,6 +284,40 @@ export function PageDetail() {
                     )}
                     {!values[block.id] && !isEditing && (
                       <p className="text-sm text-muted-foreground">No file uploaded</p>
+                    )}
+                  </div>
+                )}
+
+                {block.type === 'folder' && (
+                  <div className="space-y-2">
+                    {isEditing ? (
+                      <Input
+                        type="file"
+                        multiple
+                        onChange={(e) => {
+                          const files = Array.from(e.target.files || []);
+                          if (files.length > 0) handleFileUpload(block.id, files, true);
+                        }}
+                        disabled={uploading.has(block.id)}
+                      />
+                    ) : null}
+                    {normalizeToFileList(values[block.id]).length > 0 && (
+                      <div className="p-3 bg-muted rounded-md space-y-2">
+                        {normalizeToFileList(values[block.id]).map((url, index) => (
+                          <a
+                            key={`${block.id}-${index}`}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block text-sm text-accent hover:underline"
+                          >
+                            View File {index + 1}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    {normalizeToFileList(values[block.id]).length === 0 && !isEditing && (
+                      <p className="text-sm text-muted-foreground">No files uploaded</p>
                     )}
                   </div>
                 )}
