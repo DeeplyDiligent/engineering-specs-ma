@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { PencilSimple, FloppyDisk } from '@phosphor-icons/react';
 import type { PageSchema, PageData, Block } from '@/lib/types';
 import { dbService } from '@/lib/db-service';
+import { normalizeToFileList, createUploadId, getDisplayFileName } from '@/lib/file-block-utils';
 import { toast } from 'sonner';
 
 interface PageViewerProps {
@@ -40,15 +41,27 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
     }
   };
 
-  const handleFileUpload = async (blockId: string, file: File) => {
+  const handleFileUpload = async (blockId: string, files: File[], append = false) => {
     setUploading(prev => new Set(prev).add(blockId));
     try {
-      const path = `${pageData.jobId}/${pageData.pageNumber}/${blockId}/${file.name}`;
-      const url = await dbService.uploadFile(path, file);
-      setValues(prev => ({ ...prev, [blockId]: url }));
-      toast.success('File uploaded successfully');
+      const uploadedUrls = await Promise.all(
+        files.map(file => {
+          const path = `${pageData.jobId}/${pageData.pageNumber}/${blockId}/${createUploadId()}/${file.name}`;
+          return dbService.uploadFile(path, file);
+        })
+      );
+      setValues(prev => {
+        if (append) {
+          return {
+            ...prev,
+            [blockId]: [...new Set([...normalizeToFileList(prev[blockId]), ...uploadedUrls])]
+          };
+        }
+        return { ...prev, [blockId]: uploadedUrls[0] || '' };
+      });
+      toast.success(append ? 'Files uploaded successfully' : 'File uploaded successfully');
     } catch (error) {
-      toast.error('Failed to upload file');
+      toast.error(append ? 'Failed to upload files' : 'Failed to upload file');
     } finally {
       setUploading(prev => {
         const next = new Set(prev);
@@ -113,7 +126,7 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
                     type="file"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      if (file) handleFileUpload(block.id, file);
+                      if (file) handleFileUpload(block.id, [file]);
                     }}
                     disabled={uploading.has(block.id)}
                   />
@@ -132,6 +145,40 @@ export function PageViewer({ pageData, pageSchema, onUpdate }: PageViewerProps) 
                 )}
                 {!values[block.id] && !isEditing && (
                   <p className="text-sm text-muted-foreground">No file uploaded</p>
+                )}
+              </div>
+            )}
+
+            {block.type === 'folder' && (
+              <div className="space-y-2">
+                {isEditing ? (
+                  <Input
+                    type="file"
+                    multiple
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      if (files.length > 0) handleFileUpload(block.id, files, true);
+                    }}
+                    disabled={uploading.has(block.id)}
+                  />
+                ) : null}
+                {normalizeToFileList(values[block.id]).length > 0 && (
+                  <div className="p-3 bg-muted rounded-md space-y-2">
+                    {normalizeToFileList(values[block.id]).map((url, index) => (
+                      <a
+                        key={`${block.id}-${index}`}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-sm text-accent hover:underline"
+                      >
+                        {getDisplayFileName(url, index)}
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {normalizeToFileList(values[block.id]).length === 0 && !isEditing && (
+                  <p className="text-sm text-muted-foreground">No files uploaded</p>
                 )}
               </div>
             )}

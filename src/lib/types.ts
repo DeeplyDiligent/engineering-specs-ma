@@ -1,4 +1,4 @@
-export type BlockType = 'file' | 'markdown' | 'checkbox';
+export type BlockType = 'file' | 'folder' | 'markdown' | 'checkbox';
 
 export interface Block {
   id: string;
