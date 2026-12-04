@@ -8,14 +8,14 @@
 
 ## Overview
 
-A customizable CMS for engineering teams to upload, organize, and edit technical specifications across a **Category → Job → Page** hierarchy. All persistence is backed by Firebase Realtime Database and Firebase Storage, with a built-in Schema Editor for defining custom page blocks (file uploads, Markdown, checkboxes).
+A customizable CMS for engineering teams to upload, organize, and edit technical specifications across a **Category → Job → Page** hierarchy, backed exclusively by Firebase Realtime Database and Firebase Storage.
 
 ## Features
 
-- **Structured Navigation:** Filter and jump directly to specifications by Category, Job ID, and Page Number.
-- **Schema Editor:** Create and reorder reusable page templates and field blocks per category.
-- **Real-time Search:** Instant filtering across jobs, categories, and specification pages.
-- **Firebase Persistence:** Realtime Database for structured spec data and Firebase Storage for attachments.
+- Structured Category → Job → Page specification navigation and CRUD views.
+- Built-in Schema Editor to define and reorder custom page blocks (file uploads, Markdown, checkboxes).
+- Real-time search and filtering across jobs, categories, and pages.
+- Firebase Realtime Database + Storage persistence with Playwright end-to-end tests.
 
 ## Getting Started
 
@@ -26,4 +26,9 @@ npm run build    # Build for production
 npm test         # Run Playwright end-to-end tests
 ```
 
-See `PRD.md` for full architecture and schema details.
+## Project Layout
+
+- `src/` — React + TypeScript + Tailwind application source
+- `tests/` & `playwright.config.ts` — Playwright end-to-end tests
+- `PRD.md` — Product requirements, data architecture, and schema documentation
+- `index.html`, `theme.json`, `components.json` — Entry point and UI configuration
