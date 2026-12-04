@@ -1,23 +1,29 @@
-# ✨ Welcome to Your Spark Template!
-You've just launched your brand-new Spark Template Codespace — everything’s fired up and ready for you to explore, build, and create with Spark!
+<p align="center">
+  <img src=".github/banner.svg" alt="ENG SPECS CMS" width="100%" />
+</p>
 
-This template is your blank canvas. It comes with a minimal setup to help you get started quickly with Spark development.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="" /> <img src="https://img.shields.io/badge/Tailwind-Vite-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="" /> <img src="https://img.shields.io/badge/Backend-Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="" />
+</p>
 
-🚀 What's Inside?
-- A clean, minimal Spark environment
-- Pre-configured for local development
-- Ready to scale with your ideas
-  
-🧠 What Can You Do?
+## Overview
 
-Right now, this is just a starting point — the perfect place to begin building and testing your Spark applications.
+A customizable CMS for engineering teams to upload, organize, and edit technical specifications across a **Category → Job → Page** hierarchy. All persistence is backed by Firebase Realtime Database and Firebase Storage, with a built-in Schema Editor for defining custom page blocks (file uploads, Markdown, checkboxes).
 
-🧹 Just Exploring?
-No problem! If you were just checking things out and don’t need to keep this code:
+## Features
 
-- Simply delete your Spark.
-- Everything will be cleaned up — no traces left behind.
+- **Structured Navigation:** Filter and jump directly to specifications by Category, Job ID, and Page Number.
+- **Schema Editor:** Create and reorder reusable page templates and field blocks per category.
+- **Real-time Search:** Instant filtering across jobs, categories, and specification pages.
+- **Firebase Persistence:** Realtime Database for structured spec data and Firebase Storage for attachments.
 
-📄 License For Spark Template Resources 
+## Getting Started
 
-The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+```bash
+npm install
+npm run dev      # Start Vite development server
+npm run build    # Build for production
+npm test         # Run Playwright end-to-end tests
+```
+
+See `PRD.md` for full architecture and schema details.
